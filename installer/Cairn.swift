@@ -1,5 +1,7 @@
 import SwiftUI
 
+private var includesSki: Bool { Bundle.main.object(forInfoDictionaryKey: "CairnSki") as? Bool == true }
+
 @main
 struct CairnInstaller: App {
     var body: some Scene {
@@ -15,6 +17,9 @@ struct CairnInstaller: App {
 
 struct InstallView: View {
     private let lime = Color(red: 0.77, green: 0.99, blue: 0.38)
+    private let device = Bundle.main.object(forInfoDictionaryKey: "CairnDevice") as? String ?? ""
+    private let deviceName = Bundle.main.object(forInfoDictionaryKey: "CairnModel") as? String ?? "Garmin"
+    private var packages: [String] { includesSki ? ["CAIRN.PRG", "CAIRNSKI.PRG"] : ["CAIRN.PRG"] }
     private let resources = Bundle.main.resourceURL!
     @StateObject private var model = InstallState()
 
@@ -22,13 +27,13 @@ struct InstallView: View {
         VStack(alignment: .leading, spacing: 20) {
             HStack(spacing: 10) {
                 Image(systemName: "mountain.2.fill").font(.title2)
-                Text("SKI").tracking(4).bold()
+                Text("CAIRN").tracking(4).bold()
                 Spacer()
-                Text("GARMIN  /  07").tracking(2).font(.caption.monospaced())
+                Text("GARMIN  /  09").tracking(2).font(.caption.monospaced())
             }.foregroundStyle(lime)
             VStack(alignment: .leading, spacing: 6) {
                 Text("Cairn").font(.system(size: 34, weight: .bold))
-                Text("fēnix 8   ·   AMOLED   ·   43 mm").foregroundStyle(.secondary)
+                Text(deviceName).foregroundStyle(.secondary).lineLimit(2).help(deviceName)
             }
             HStack(spacing: 4) {
                 ForEach(["Watch", "Projects", "Shortcuts"], id: \.self) { tab in
@@ -138,14 +143,16 @@ struct InstallView: View {
                     Text("Keep Mac awake for 8 hours")
                 }
             }.toggleStyle(.switch).tint(.green)
-            Divider()
-            HStack {
-                Label("Cairn Ski", systemImage: "figure.skiing.downhill").font(.headline).foregroundStyle(lime)
-                Spacer()
-                Button("Preview Ski") { simulate("CAIRNSKI.PRG") }.disabled(model.busy)
+            if includesSki {
+                Divider()
+                HStack {
+                    Label("Cairn Ski", systemImage: "figure.skiing.downhill").font(.headline).foregroundStyle(lime)
+                    Spacer()
+                    Button("Preview Ski") { simulate("CAIRNSKI.PRG") }.disabled(model.busy)
+                }
+                Text("Add Cairn Ski to a Ski data screen. Pick a thread on your watch and tap Follow 8h to see its status while recording.")
+                    .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
-            Text("Add Cairn Ski to a Ski data screen. Pick a thread on your watch and tap Follow 8h to see its status while recording.")
-                .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }.font(.system(size: 14)).foregroundStyle(.white.opacity(0.9))
     }
 
@@ -164,7 +171,7 @@ struct InstallView: View {
                     .buttonStyle(.link).foregroundStyle(lime).disabled(model.busy)
                 Spacer()
                 Button("Show files") {
-                    NSWorkspace.shared.activateFileViewerSelecting(["CAIRN.PRG", "CAIRNSKI.PRG"].map { resources.appendingPathComponent($0) })
+                    NSWorkspace.shared.activateFileViewerSelecting(packages.map { resources.appendingPathComponent($0) })
                 }.buttonStyle(.link).foregroundStyle(.secondary)
             }
         }
@@ -175,12 +182,13 @@ struct InstallView: View {
         model.installed = false
         model.status = "Checking your watch. Leave the USB cable connected."
         let root = resources
+        let names = packages
         Task {
             let result = await Task.detached {
                 let task = Process()
                 let output = Pipe()
                 task.executableURL = root.deletingLastPathComponent().appendingPathComponent("MacOS/transfer")
-                task.arguments = ["CAIRN.PRG", "CAIRNSKI.PRG"].map { root.appendingPathComponent($0).path }
+                task.arguments = names.map { root.appendingPathComponent($0).path }
                 task.standardOutput = output
                 task.standardError = FileHandle.nullDevice
                 do { try task.run() } catch { return (false, "Could not start the USB transfer.") }
@@ -206,7 +214,7 @@ struct InstallView: View {
                 _ = try await NSWorkspace.shared.openApplication(at: bin.appendingPathComponent("ConnectIQ.app"), configuration: .init())
                 let task = Process()
                 task.executableURL = bin.appendingPathComponent("monkeydo")
-                task.arguments = [resources.appendingPathComponent(name).path, "fenix843mm"]
+                task.arguments = [resources.appendingPathComponent(name).path, device]
                 task.terminationHandler = { process in
                     if process.terminationStatus != 0 {
                         Task { @MainActor in model.status = "Open the Connect IQ simulator and try again." }
@@ -406,7 +414,7 @@ final class InstallState: ObservableObject {
             let board = try JSONDecoder().decode(Board.self, from: data)
             let source = board.partial == true ? "Partial sync" : "Mac"
             status = "\(source)  ·  \(board.total) \(board.total == 1 ? "thread" : "threads")  ·  \(board.running) running  ·  \(board.waiting) waiting\n" +
-                "Via phone  ·  Cairn \(age(board.boardAge))  ·  Ski \(age(board.skiAge))"
+                "Via phone  ·  Cairn \(age(board.boardAge))" + (includesSki ? "  ·  Ski \(age(board.skiAge))" : "")
         } catch {
             status = "Connection failed. Check Tailscale and the bridge on your Mac."
         }

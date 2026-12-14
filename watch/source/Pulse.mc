@@ -153,7 +153,7 @@ class AlertService extends System.ServiceDelegate {
     }
 }
 
-(:glance)
+(:glance, :appGlance)
 class CairnGlance extends WatchUi.GlanceView {
     function initialize() { GlanceView.initialize(); }
 
@@ -183,12 +183,16 @@ class CairnGlance extends WatchUi.GlanceView {
         }
         var x = dc.getWidth()/2;
         var y = dc.getHeight()/2;
+        var dy = (dc.getFontHeight(Graphics.FONT_XTINY)+3)/2;
+        if (dy<dc.getHeight()/7) { dy=dc.getHeight()/7; }
         dc.setColor(0xc4fc62,Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x,y-17,Graphics.FONT_XTINY,title,Graphics.TEXT_JUSTIFY_CENTER|Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(x,y-dy,Graphics.FONT_XTINY,title,Graphics.TEXT_JUSTIFY_CENTER|Graphics.TEXT_JUSTIFY_VCENTER);
         dc.setColor(color,Graphics.COLOR_TRANSPARENT);
         if (dc.getTextWidthInPixels(status,Graphics.FONT_XTINY)>dc.getWidth()-18) {
-            status = "Open Cairn";
+            if (counts instanceof Array && counts.size() >= 3 && status.find("Waiting ")!=null) {
+                status = (counts[1] as Number)+" run  "+(counts[2] as Number)+" wait";
+            } else { status = "Open Cairn"; }
         }
-        dc.drawText(x,y+17,Graphics.FONT_XTINY,status,Graphics.TEXT_JUSTIFY_CENTER|Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(x,y+dy,Graphics.FONT_XTINY,status,Graphics.TEXT_JUSTIFY_CENTER|Graphics.TEXT_JUSTIFY_VCENTER);
     }
 }

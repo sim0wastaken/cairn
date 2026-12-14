@@ -52,6 +52,30 @@ function limits(logger as Test.Logger) as Boolean {
 
 import Toybox.Graphics;
 
+function testSurface() as Graphics.BufferedBitmap {
+    if (Graphics has :createBufferedBitmap) {
+        var bitmap = Graphics.createBufferedBitmap({:width=>16,:height=>16});
+        if (bitmap has :get) { return bitmap.get() as Graphics.BufferedBitmap; }
+    }
+    return new Graphics.BufferedBitmap({:width=>16,:height=>16});
+}
+
+(:test)
+function physicalTargets(logger as Test.Logger) as Boolean {
+    var editor = new Editor();
+    var sizes = [[208,208],[218,218],[240,240],[260,260],[280,280],[320,360],[360,360],
+                 [390,390],[416,416],[448,486],[454,454],[466,466]];
+    for (var i=0; i<sizes.size(); ++i) {
+        var v = new Viewport(sizes[i][0],sizes[i][1]);
+        Test.assert(!v.contains(-1,v.top));
+        Test.assert(!v.contains(0,v.top+v.side));
+        Test.assertEqual(editor.keyAt(v.localX(v.left+v.px(46)),v.localY(v.top+v.px(132))),"q");
+        Test.assertEqual(editor.keyAt(v.localX(v.left+v.px(326)),v.localY(v.top+v.px(292))),"OK");
+        Test.assert(v.localY(v.top+v.px(312))>=menuTop(2)+menuPitch(2)*2);
+    }
+    return true;
+}
+
 class LocalFace extends Face {
     public var calls as Array<Dictionary> = [];
     function initialize() { Face.initialize(); }
@@ -77,7 +101,7 @@ function reviewNewThread(logger as Test.Logger) as Boolean {
     Test.assertEqual(face.calls[1]["model"] as String, "sol");
     Test.assertEqual(face.calls[1]["text"] as String, "q");
     face.received(200, {"title"=>"New thread", "ticket"=>"single", "text"=>"beta\nSol\nFull\naccess\nPrompt\ntext\nq"});
-    var bitmap = Graphics.createBufferedBitmap({:width=>16,:height=>16}).get() as Graphics.BufferedBitmap;
+    var bitmap = testSurface();
     face.onUpdate(bitmap.getDc());
     face.tap(200,340);
     face.tap(232,250);
@@ -219,7 +243,7 @@ function followFromHome(logger as Test.Logger) as Boolean {
     var card = {"id"=>"focus-id","key"=>"tracked","state"=>"ready","project"=>"alpha","name"=>"Target"};
     face.received(200, {"projects"=>["alpha"],"draft"=>"","items"=>[{"id"=>"other"},card],
         "total"=>2,"running"=>0,"waiting"=>0,"focusKey"=>"tracked"});
-    var bitmap = Graphics.createBufferedBitmap({:width=>16,:height=>16}).get() as Graphics.BufferedBitmap;
+    var bitmap = testSurface();
     face.onUpdate(bitmap.getDc());
     face.select();
     Test.assertEqual(face.calls[1]["op"] as String,"history");
@@ -262,7 +286,7 @@ function quietFollow(logger as Test.Logger) as Boolean {
 (:test)
 function chatSession(logger as Test.Logger) as Boolean {
     Toybox.Application.Storage.deleteValue("lastChat");
-    var bitmap = Graphics.createBufferedBitmap({:width=>16,:height=>16}).get() as Graphics.BufferedBitmap;
+    var bitmap = testSurface();
     var board = {"projects"=>["alpha","beta"],"writableProjects"=>["alpha"],"chatProject"=>"scratch",
         "draft"=>"","items"=>[],"total"=>0,"running"=>0,"waiting"=>0};
     var face = new LocalFace();
@@ -314,8 +338,8 @@ function chatSession(logger as Test.Logger) as Boolean {
 
 (:test)
 function readerWidth(logger as Test.Logger) as Boolean {
-    var bitmap = Graphics.createBufferedBitmap({:width=>16,:height=>16}).get() as Graphics.BufferedBitmap;
-    var dc = bitmap.getDc();
+    var bitmap = testSurface();
+    var dc = new Canvas(bitmap.getDc(),screenBounds());
     var font = watchFont(31);
     var text = "Tests passed.\nOne question remains.\nMerge after checking?\nvery_long_name_without_spaces_0123456789";
     var lines = wrapAt(dc,text,font,316);
@@ -326,7 +350,9 @@ function readerWidth(logger as Test.Logger) as Boolean {
         compact += lines[i];
     }
     Test.assert(compact.find("very_long_name_without_spaces_0123456789")!=null);
-    Test.assert(dc.getFontHeight(font)<=37);
+    var height = dc.getFontHeight(font);
+    var rows = readerRows(height);
+    Test.assert(rows>1 && rows<=6 && height*(rows-1)<=185);
     return true;
 }
 
@@ -354,7 +380,7 @@ function waitingPreview(logger as Test.Logger) as Boolean {
     Test.assertEqual(face.calls[1]["op"] as String,"history");
     face.received(200,{"detail"=>t,"messages"=>[{"role"=>"assistant","text"=>"I need input."}],
         "link"=>"","draft"=>"","writable"=>false});
-    var bitmap = Graphics.createBufferedBitmap({:width=>16,:height=>16}).get() as Graphics.BufferedBitmap;
+    var bitmap = testSurface();
     face.onUpdate(bitmap.getDc());
     face.select();
     face.select();

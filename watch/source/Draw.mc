@@ -10,24 +10,30 @@ const SNOW = 0xf3f7ff;
 const MUTED = 0x8597a8;
 const SLATE = 0x111c22;
 const PITCH = 77;
-const ROWS = 6;
+function readerRows(height as Number) as Number {
+    if (height<=37) { return 6; }
+    var n = 185/height+1;
+    return n<2 ? 2 : n;
+}
 
 function watchFont(size as Number) as FontType {
     if (Graphics has :getVectorFont) {
         try {
-            var font = Graphics.getVectorFont({:face=>["RobotoMedium","RobotoRegular"],:size=>size});
+            var font = Graphics.getVectorFont({:face=>["RobotoMedium","RobotoRegular"],:size=>screenBounds().px(size)});
             if (font!=null) { return font; }
         } catch (e) {}
     }
     return Graphics.FONT_XTINY;
 }
 
-function center(dc as Dc, y as Number, font as FontType, text as String, color as Number) as Void {
+function center(dc as Canvas, y as Number, font as FontType, text as String, color as Number) as Void {
     dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-    dc.drawText(208, y, font, text, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    var width = (y<52 || y>363) ? 203 : (y<77 || y>338 ? 262 : 334);
+    if (dc.getTextWidthInPixels(text,font)>width) { font = Graphics.FONT_XTINY; }
+    dc.drawText(208, y, font, fit(dc,text,font,width), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 }
 
-function fit(dc as Dc, text as String, font as FontType, pixels as Number) as String {
+function fit(dc as Canvas, text as String, font as FontType, pixels as Number) as String {
     if (dc.getTextWidthInPixels(text, font) <= pixels) { return text; }
     var low = 0;
     var high = text.length();
@@ -39,20 +45,28 @@ function fit(dc as Dc, text as String, font as FontType, pixels as Number) as St
     return (text.substring(0,low) as String)+"...";
 }
 
-function summit(dc as Dc, x as Number, base as Number, k as Number) as Void {
+function summit(dc as Canvas, x as Number, base as Number, k as Number) as Void {
     dc.setColor(SNOW, Graphics.COLOR_TRANSPARENT);
     dc.fillPolygon([[x - 32*k/2, base], [x + 2*k/2, base - 34*k/2], [x + 8*k/2, base]]);
     dc.setColor(SKY, Graphics.COLOR_TRANSPARENT);
     dc.fillPolygon([[x + 2*k/2, base - 34*k/2], [x + 9*k/2, base - 30*k/2], [x + 32*k/2, base], [x + 8*k/2, base]]);
 }
 
-function peak(dc as Dc, x as Number, y as Number) as Void {
+function peak(dc as Canvas, x as Number, y as Number) as Void {
     summit(dc, x, y + 25, 3);
 }
 
-function dotted(dc as Dc, y as Number, font as FontType, parts as Array<String>, colors as Array<Number>) as Void {
+function dotted(dc as Canvas, y as Number, font as FontType, parts as Array<String>, colors as Array<Number>) as Void {
     var total = 22 * (parts.size() - 1);
     for (var i = 0; i < parts.size(); ++i) { total += dc.getTextWidthInPixels(parts[i], font); }
+    if (total>330) {
+        var limit = (330 - 22*(parts.size()-1))/parts.size();
+        total = 22*(parts.size()-1);
+        for (var k=0; k<parts.size(); ++k) {
+            parts[k]=fit(dc,parts[k],font,limit);
+            total += dc.getTextWidthInPixels(parts[k],font);
+        }
+    }
     var x = 208 - total / 2;
     for (var i = 0; i < parts.size(); ++i) {
         if (i > 0) {
@@ -66,7 +80,13 @@ function dotted(dc as Dc, y as Number, font as FontType, parts as Array<String>,
     }
 }
 
-function readout(dc as Dc, y as Number, running as Number, waiting as Number, partial as Boolean) as Void {
+function readout(dc as Canvas, y as Number, running as Number, waiting as Number, partial as Boolean) as Void {
+    var run = running + (partial ? "+" : "");
+    var wait = partial && waiting==0 ? "?" : waiting+(partial ? "+" : "");
+    if (dc.getTextWidthInPixels(run+" running"+wait+" waiting",Graphics.FONT_XTINY)>304) {
+        dotted(dc,y,Graphics.FONT_XTINY,[run+" run",wait+" wait"],[SNOW,waiting>0 || partial ? AMBER : MUTED]);
+        return;
+    }
     if (partial) {
         dotted(dc,y,Graphics.FONT_XTINY,[running+"+ running",waiting==0 ? "? waiting" : waiting+"+ waiting"],[MUTED,AMBER]);
         return;
@@ -104,7 +124,7 @@ function menuPitch(count as Number) as Number {
     return count == 4 ? 64 : PITCH;
 }
 
-function menu(dc as Dc, labels as Array<String>, index as Number, title as String, footer as String) as Void {
+function menu(dc as Canvas, labels as Array<String>, index as Number, title as String, footer as String) as Void {
     var four = labels.size() == 4;
     var h = four ? 58 : 69;
     var heading = dc.getTextWidthInPixels(title,Graphics.FONT_TINY)>240 ? watchFont(23) : Graphics.FONT_TINY;
@@ -121,11 +141,11 @@ function menu(dc as Dc, labels as Array<String>, index as Number, title as Strin
     center(dc, 356, Graphics.FONT_XTINY, fit(dc,footer,Graphics.FONT_XTINY,246), MUTED);
 }
 
-function wrap(dc as Dc, text as String) as Array<String> {
+function wrap(dc as Canvas, text as String) as Array<String> {
     return wrapAt(dc,text,Graphics.FONT_TINY,324);
 }
 
-function wrapAt(dc as Dc, text as String, font as FontType, width as Number) as Array<String> {
+function wrapAt(dc as Canvas, text as String, font as FontType, width as Number) as Array<String> {
     var lines = [] as Array<String>;
     var line = "";
     var word = "";
@@ -165,7 +185,7 @@ function wrapAt(dc as Dc, text as String, font as FontType, width as Number) as 
     return lines;
 }
 
-function footerButton(dc as Dc, label as String) as Void {
+function footerButton(dc as Canvas, label as String) as Void {
     dc.setColor(LIME, Graphics.COLOR_TRANSPARENT);
     dc.fillRoundedRectangle(98, 312, 220, 56, 28);
     var font = dc.getTextWidthInPixels(label,Graphics.FONT_TINY)>196 ? watchFont(28) : Graphics.FONT_TINY;
@@ -188,7 +208,7 @@ function age(updated as Number) as String {
     return (s/86400)+"d";
 }
 
-function position(dc as Dc, index as Number, n as Number) as Void {
+function position(dc as Canvas, index as Number, n as Number) as Void {
     var label = (index+1) + " / " + n;
     center(dc, 44, Graphics.FONT_XTINY, label, MUTED);
     if (n < 2) { return; }
@@ -201,7 +221,7 @@ function position(dc as Dc, index as Number, n as Number) as Void {
     dc.setPenWidth(1);
 }
 
-function threadCard(dc as Dc, data as Dictionary, index as Number, n as Number, unread as Boolean) as Void {
+function threadCard(dc as Canvas, data as Dictionary, index as Number, n as Number, unread as Boolean) as Void {
     position(dc,index,n);
     var state = data["state"] as String;
     var tone = state.equals("waiting") ? AMBER : (state.equals("running") ? SNOW : MUTED);
@@ -224,7 +244,7 @@ function threadCard(dc as Dc, data as Dictionary, index as Number, n as Number, 
     footerButton(dc, unread ? "Read update" : "Open");
 }
 
-function pickerCard(dc as Dc, title as String, value as String, index as Number, n as Number) as Void {
+function pickerCard(dc as Canvas, title as String, value as String, index as Number, n as Number) as Void {
     position(dc,index,n);
     center(dc, 98, Graphics.FONT_TINY, title, SKY);
     var lines = wrap(dc, value);
@@ -237,21 +257,24 @@ function pickerCard(dc as Dc, title as String, value as String, index as Number,
     footerButton(dc, "Select");
 }
 
-function page(dc as Dc, title as String, lines as Array<String>, index as Number, last as String, body as FontType, caption as FontType) as Void {
-    var pages = (lines.size() + ROWS - 1) / ROWS;
+function page(dc as Canvas, title as String, lines as Array<String>, index as Number, last as String, body as FontType, caption as FontType) as Void {
+    var height = dc.getFontHeight(body);
+    var rows = readerRows(height);
+    var pitch = height>37 ? height : 37;
+    var pages = (lines.size() + rows - 1) / rows;
     var counter = pages > 1 ? "    "+(index+1)+" / "+pages : "";
     center(dc, 56, caption, fit(dc,title,caption,244-dc.getTextWidthInPixels(counter,caption))+counter, SKY);
-    var left = lines.size() - index * ROWS;
-    var visible = left < ROWS ? left : ROWS;
-    var start = visible < 4 ? 189-(visible-1)*18 : 100;
+    var left = lines.size() - index * rows;
+    var visible = left < rows ? left : rows;
+    var start = 192-(visible-1)*pitch/2;
     dc.setColor(SNOW, Graphics.COLOR_TRANSPARENT);
     for (var i = 0; i < visible; ++i) {
-        dc.drawText(50, start+i*37, body, lines[index*ROWS+i], Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(50, start+i*pitch, body, lines[index*rows+i], Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
-    footerButton(dc, left > ROWS ? "Next" : last);
+    footerButton(dc, left > rows ? "Next" : last);
 }
 
-function chevron(dc as Dc, x as Number, y as Number, dir as Number, tone as Number) as Void {
+function chevron(dc as Canvas, x as Number, y as Number, dir as Number, tone as Number) as Void {
     dc.setColor(tone, Graphics.COLOR_TRANSPARENT);
     dc.setPenWidth(3);
     dc.drawLine(x - 4*dir, y - 7, x + 3*dir, y);
@@ -259,7 +282,7 @@ function chevron(dc as Dc, x as Number, y as Number, dir as Number, tone as Numb
     dc.setPenWidth(1);
 }
 
-function quickRows(dc as Dc, titles as Array<String>, index as Number) as Void {
+function quickRows(dc as Canvas, titles as Array<String>, index as Number) as Void {
     var start = index / 3 * 3;
     center(dc, 60, Graphics.FONT_TINY, "Shortcuts", SKY);
     for (var i = 0; i < 3 && start + i < titles.size(); ++i) {
