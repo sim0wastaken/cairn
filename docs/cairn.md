@@ -1,4 +1,4 @@
-# My Garmin tracks vertical drop and blocked coding agents
+# I put my coding agents on my Garmin
 
 At 10:44 the night before a ski trip to Cervinia, I made the mistake of telling the group chat I was still prompting.
 
@@ -18,7 +18,11 @@ Sometimes the payoff is watching a test suite run.
 
 I wanted to know whether it was worth opening the pocket.
 
-So I built **Cairn**. It adds a data field to the Ski activity I already record on my Garmin. Speed, vertical drop, coding agents. Absolutely normal stuff to have on a watch.
+So I built **Cairn**, a free Garmin watch app for T3 Code. It tells me how many coding threads are running and how many need an answer. You can open it without starting an activity.
+
+Maybe you just racked the bar at the gym. Maybe you’re back on the ground at the climbing wall with chalk on your hands. Maybe you’ve finished a paddle and your phone is three rolls deep in a dry bag. Is it worth getting it out?
+
+For ski days, I made a separate data field called **Cairn Ski**. Speed, vertical drop, coding agents. Absolutely normal stuff to have on a watch.
 
 ## Three rides up
 
@@ -28,7 +32,7 @@ Over coffee I ask an agent to reproduce it. Have the email provider accept a mes
 
 **First lift.** One running, zero waiting. The test is underway. Back to skiing.
 
-**Second lift.** One running, one waiting. The email thread is still running. Cairn says *Waiting elsewhere*.
+**Second lift.** One running, one waiting. The email thread is still running. Cairn Ski says *Waiting elsewhere*.
 
 That's my favorite little detail. The other agent, the one I forgot about, needs a decision. When I stop, its thread gets the top spot on my watch. I can skim the latest agent message. If the thread has a mobile link, **Open phone** sends a Garmin Connect notification that takes me straight there.
 
@@ -58,7 +62,7 @@ I learned to care about this at 6:56 a.m. on the first trip. The Mac had passed 
 
 ## Run it yourself
 
-Cairn is an independent project. My setup is a fēnix 8 AMOLED 43 mm, an iPhone with Garmin Connect and Tailscale, and an awake Apple silicon Mac running T3 Code. The [developer build](../README.md#build-and-install) goes on over USB. I've also built separate Connect IQ packages with one-time pairing. Cairn is free and [MIT licensed](../LICENSE).
+Cairn is an independent project. My setup is a fēnix 8 AMOLED 43 mm, an iPhone with Garmin Connect and Tailscale, and an awake Apple silicon Mac running T3 Code. The [developer build](../README.md#build-and-install) goes on over USB. For the Connect IQ editions, [start with the demo and pair your Mac](setup.md). Cairn is free and [MIT licensed](../LICENSE).
 
 The Ski field gets counts and the state of one thread. My prompts stay off that screen. Garmin handles the skiing.
 

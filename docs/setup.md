@@ -1,41 +1,61 @@
-# Your first lift with Cairn
+# Start with Cairn on your Garmin
 
-The Connect IQ packages are pre-release. These steps are for people with access to the watch app or data field through Garmin. Try **Cairn → Try demo** for three sample chairlift rides without connecting a Mac. The demo never sends a message.
+**You only need [Cairn](https://apps.garmin.com/apps/3aaab306-6fca-4ed6-86fb-d0936b726ed2) to check your T3 Code threads.** On a fēnix 8 AMOLED 43 mm, open the watch app and tap **Try demo** before pairing. The sample threads run offline. Nothing gets sent. You can skip the separate Ski field.
 
-## Before you pair
+Garmin makes each listing visible after approval. If you cannot open the listing yet, the [USB developer install](https://github.com/sim0wastaken/cairn#build-and-install) is a separate option. The steps below are for the Connect IQ Store version.
 
-You'll need a fēnix 8 AMOLED 43 mm, an iPhone paired through Garmin Connect, and an Apple silicon Mac with Node 24 or newer, Python 3, Tailscale and the signed-in T3 Code CLI (`t3`). Connect both devices to Tailscale under the same account. Enable MagicDNS and HTTPS for your tailnet. Your iPhone needs private access to TCP 8443 on this Mac. Keep the service off the public internet.
+## 1. Check what you need
 
-1. Download the free [Mac bridge and checksum](https://github.com/sim0wastaken/cairn/releases/latest). In the download folder, run `shasum -a 256 -c SHA256SUMS` before unzipping Cairn-Mac.zip. In Terminal, change to the extracted Cairn directory. Keep this folder for updates and pairing.
-2. Run `./cairn setup "$HOME/code/my-project"` with the full path of a project already in T3 Code. Each path you supply allows the watch to start work and reply. Project permissions and provider charges apply. Use a disposable project for your first test. If you have multiple iOS devices, put `CAIRN_PHONE=100.x.y.z` before the command, using your iPhone's Tailscale IP.
-3. Save the private address printed by setup on your iPhone. The page lets you edit shortcuts, stage a draft or check the last watch request. Try it on cellular.
-4. Optionally run `./cairn catalog` to enable Quick chat when T3 Code has a **No project** workspace. This reads active project IDs and paths from the local default T3 Code database. Existing project permissions stay in place.
+- **iPhone** paired with your watch through Garmin Connect. Install the Connect IQ Store app to manage Cairn.
+- **Apple silicon Mac** with Node 24 or newer, Python 3 and the signed-in T3 Code command line tool. Keep the Mac awake while you're away.
+- **Tailscale** on the Mac and iPhone, signed into the same account. Enable MagicDNS and HTTPS. Your iPhone needs private access to TCP 8443 on this Mac. Keep the bridge off the public internet.
 
-## Bring your other machines
+## 2. Connect one project
 
-Run `./cairn machines` to see the machines already linked in T3 Code. After `./cairn catalog`, run `./cairn machines all` to show all local catalog projects and the current linked machines. For a smaller selection, use names such as `./cairn machines studio laptop`. The selection uses machine IDs. Run the command again when you link a new machine.
+Download [Cairn-Mac.zip](https://github.com/sim0wastaken/cairn/releases/latest/download/Cairn-Mac.zip) and [SHA256SUMS](https://github.com/sim0wastaken/cairn/releases/latest/download/SHA256SUMS) into Downloads. Keep the ZIP intact for verification. If Safari expands it automatically, use **Download Linked File As** or download it again with automatic opening turned off. In Terminal, run the check below. Stop if it fails.
 
-Linked sessions are read-only on the watch. Pick a thread to read it, follow it or open it on your phone. If a machine stops answering, the dashboard shows **Partial sync**. Run `./cairn check` to see which machine is missing. To return to local projects, run `./cairn machines off`. The local catalog stays visible. Only your original writable projects and Quick chat can start work.
+```sh
+cd "$HOME/Downloads" && shasum -a 256 -c SHA256SUMS
+```
 
-## One code per app
+When you see **Cairn-Mac.zip: OK**, unzip it. In Terminal, type `cd ` with a space, drag the extracted **Cairn** folder into the window and press Return. Keep that folder for future commands.
 
-Run **one command at a time**. Each copies a private, single-use code to your Mac clipboard. Use Universal Clipboard to paste on your iPhone. Keep the code private and pair within ten minutes.
+For first setup, type `./cairn setup ` with a space, drag in a project folder already open in T3 Code and press Return. This grants permission to start work and reply in that project. Pick a test project first. Your project permissions and model charges apply.
 
-| Run on Mac | In Connect IQ on your iPhone | Then on the watch |
-| --- | --- | --- |
-| `./cairn pair watch` | Cairn → Settings → Pairing code. Paste and save. | Open or reopen Cairn. Look for **Synced** and a time. |
-| `./cairn pair ski` | Cairn Ski → Settings → Pairing code. Paste and save. | Add **Connect IQ → Cairn Ski** to a Ski data screen. Open that screen before recording. Use one field for the full mountain view. |
+Find the private address ending in `.ts.net:8443` in the Tailscale output. Open that HTTPS address on your iPhone. Save it for editing shortcuts, drafting a prompt or checking phone sync. If the page won't load, check Tailscale and port 8443 before pairing.
 
-For a new code, rerun the matching command. Reopen the watch app or the Ski activity after saving. Pairing another watch replaces the previous pairing for that app. To revoke access without replacing it, run `./cairn pair watch --revoke` or `./cairn pair ski --revoke`. These commands apply to Connect IQ pairings only.
+## 3. Pair the watch
 
-## Check it before leaving
+Run this in the same Terminal window.
 
-Run `./cairn check` with Wi-Fi off on the phone and Tailscale connected. The Mac line confirms the local CLI and private HTTPS route. The other lines show the last successful dashboard and Ski requests through the phone since the bridge started. A Mac test cannot update those two lines. If either is missing, check Bluetooth, Garmin Connect, the pairing code and the private address from your phone.
+```sh
+./cairn pair watch
+```
 
-Choose **Threads → Follow 8h** on a thread. Garmin records your Ski activity as usual. While visible, the field checks every couple of minutes. **?** means a partial read with no known waiting threads. After 15 minutes without a fresh reading the numbers disappear.
+The Mac copies a private, single-use code. On your iPhone, open **Connect IQ → Cairn → Settings → Pairing code**. Paste using Universal Clipboard and save. Open Cairn on the watch within ten minutes. Look for **Synced** and a time.
 
-Leave the Mac powered, connected and open. Run `./cairn ski` in a Terminal window to prevent idle system sleep for up to eight hours. Press Control-C to end early. Closing the lid can still put the Mac to sleep.
+**Check it works away from home.** With Wi-Fi off on the phone and Tailscale connected, tap the peak in Cairn. Run `./cairn check`. A recent **Watch via phone** time confirms the bridge served your watch request. **Mac** checks the bridge itself. You can ignore **Ski via phone** unless you installed the field.
+
+You're ready. Open **Threads**, pick one and choose **Follow 8h**. Without starting an activity you can read the latest messages or hand off a linked thread to your phone.
+
+## Optional extras
+
+- **Quick chat** · Run `./cairn catalog` to discover the local project list and enable Quick chat if T3 Code has a **No project** workspace. This reads project IDs and paths from the local database and keeps your existing write permissions.
+- **Other machines** · After `./cairn catalog`, run `./cairn machines` to see your links. Use `./cairn machines all` for all local catalog projects and current links, or specify names like `./cairn machines studio laptop`. Repeat when adding machines. Linked threads are read-only. Use `./cairn machines off` to remove them and keep the local catalog.
+- **Keep the Mac awake** · Leave it powered and open. Run `./cairn ski` in Terminal to prevent idle sleep for up to eight hours, whatever your plans. Press Control-C to end early. Closing the lid can still put the Mac to sleep.
+- **[Cairn Ski](https://apps.garmin.com/apps/a4905ef4-3990-4920-87dd-ee742ebf6e9f)** · To see counts during a Ski recording, install the field separately. Run `./cairn pair ski`, paste the new code into **Connect IQ → Cairn Ski → Settings → Pairing code** and save. Add **Connect IQ → Cairn Ski** to a Ski data screen and open it before recording. Use one field for the full mountain view. The field checks about every two minutes while visible. A question mark flags an uncertain zero. Counts expire after 15 minutes.
+
+## If something looks off
+
+| What you see | What to check |
+| --- | --- |
+| Setup finds more than one iOS device | Prefix the setup command with `CAIRN_PHONE=100.x.y.z`, using your paired iPhone’s Tailscale IP. |
+| No recent watch request | Check Bluetooth, Garmin Connect, Tailscale and the private page on your iPhone. Keep the phone nearby. A phone left in a distant locker cannot relay requests. |
+| Pairing code expired | Rerun the command for that app, paste the new code and reopen the watch app or Ski activity. Pairing another watch replaces the previous pairing for that app. |
+| Partial sync | Run `./cairn check` to find an unavailable machine. A missing machine may have a waiting thread. |
 
 ## Updates and support
 
-After unzipping a newer bridge, run `./cairn start` from its folder. It keeps your credentials. The bridge starts at login. To disable it and remove its private 8443 route, use `./cairn stop`. Check [what stays on each device](privacy.md) before sharing diagnostics. For help, use **Contact Developer** on the app's Connect IQ listing when available. Include your watch model, firmware, app name and error text. Keep codes, private addresses and project contents out of reports.
+After unzipping a newer bridge, run `./cairn start` from its folder. It keeps your credentials and starts at login. To revoke a Store pairing use `./cairn pair watch --revoke` or `./cairn pair ski --revoke`. To stop the bridge and remove its private 8443 route, use `./cairn stop`.
+
+For help use **Contact Developer** on the app's Connect IQ listing. Include the watch model, firmware, app name and error text. Keep codes, private addresses and project contents out of reports. [Read the privacy notice](privacy.md).
