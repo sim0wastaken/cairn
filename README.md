@@ -1,27 +1,38 @@
 # Cairn
 
-**Check your agents between runs. Keep your gloves on.**
+**Does your agent need you, or can you do another set?**
 
-Cairn puts two numbers from T3 Code on your Garmin’s Ski screen. **Running** tells you how much work is underway. **Waiting** tells you how many threads need an answer. Follow one thread for the day and see its status alongside your ski stats.
+Cairn is a free Garmin watch app for [T3 Code](https://t3.codes/). Glance at **Running** to see how many coding threads are working. **Waiting** tells you how many need an answer. Open a thread to read the latest message or pick up a linked conversation on your phone.
 
-Built for the **fēnix 8 AMOLED 43 mm**, a paired iPhone and an awake Apple silicon Mac. This independent companion can cover your Mac and the other machines you link in T3 Code. [Read the story behind it](docs/cairn.md).
+Between sets at the gym, back on the mat at the climbing wall, or ashore after kayaking, you can leave your phone in your bag until you have a reason to take it out.
 
 <p align="center">
-  <img src="docs/images/ski.png" width="260" alt="Cairn Ski in the Garmin simulator showing two threads running and none waiting">
-  <img src="docs/images/demo.png" width="260" alt="The watch demo shows one thread waiting for a decision about an API">
+  <img src="docs/images/demo.png" width="245" alt="Cairn watch demo showing an API question that needs a decision">
+  <img src="docs/images/ski.png" width="245" alt="Optional Cairn Ski data field showing two running and zero waiting">
 </p>
 
-**Free and [MIT licensed](LICENSE).** The developer preview is available now. [Build both apps over USB](#build-and-install) if you have the supported watch. The [Mac bridge](https://github.com/sim0wastaken/cairn/releases/latest/download/Cairn-Mac.zip) and [pairing guide](docs/setup.md) are for the separate Connect IQ editions. The bridge alone cannot install a watch app. Model usage can incur charges with your own provider.
+## Start here
 
-[Privacy](docs/privacy.md) · [Report a bug](https://github.com/sim0wastaken/cairn/issues) · [Yempik fork](https://github.com/yempik-ai/cairn)
+**Supported watch** · fēnix 8 AMOLED 43 mm. Live updates also need a nearby iPhone, Garmin Connect, Tailscale and an awake Apple silicon Mac running T3 Code and the free bridge.
+
+1. **Start with [Cairn](https://apps.garmin.com/apps/3aaab306-6fca-4ed6-86fb-d0936b726ed2).** Choose **Try demo** before pairing. You can try it without a Mac or an activity.
+2. **[Connect your Mac](docs/setup.md).** Pair once to see your own threads. You choose which projects can receive prompts. Work on other linked machines stays read-only.
+3. **Skiing?** [Cairn Ski](https://apps.garmin.com/apps/a4905ef4-3990-4920-87dd-ee742ebf6e9f) is a separate, optional data field for the Ski activity. You can skip it entirely.
+
+Garmin opens each Store link after approval. If a listing is unavailable, you can [build a private copy over USB](#build-and-install). The [Mac download](https://github.com/sim0wastaken/cairn/releases/latest) contains the bridge only.
+
+Free under [MIT](LICENSE). Your model provider may charge for usage. [Privacy](docs/privacy.md) · [The story](https://simonebova.com/en/writing/cairn-garmin-t3-code) · [Report a bug](https://github.com/sim0wastaken/cairn/issues) · [Yempik fork](https://github.com/yempik-ai/cairn)
 
 Keep pairing codes, local settings, private builds and screenshots of real conversations out of issue reports. Include your watch model, firmware, app version and a minimal example.
 
-## One ride up
+## Your first glance
 
-1. Open **Cairn → Threads**, pick a thread and choose **Follow 8h**. One thread gets the spot. Pick another to switch, or choose **Unfollow** to go back to totals.
-2. Start your usual Ski activity. On the **Cairn Ski** page, the first number is running and the second is waiting. The full page also shows the followed thread’s status. Tap the field to refresh if touch is enabled for Ski.
-3. When you stop, open Cairn. Questions come first, then the thread you follow, then unread results on the current page. Tap a waiting card to preview the latest agent message. It can provide context even when the actual request lives only on your phone. Tap its heading for actions or **Open phone** for a linked thread. **Open on phone** sends a [Garmin Connect notification](https://developer.garmin.com/connect-iq/api-docs/Toybox/Communications.html#openWebPage-instance_function) for threads with a mobile link. Tap it to pick up that conversation in T3 Code.
+1. Open **Cairn → Threads**. Questions come first, then the thread you follow, then unread results on the current page. Pick **Follow 8h** on one thread. Pick another to switch, or choose **Unfollow** to go back to totals.
+2. Tap a waiting card to preview the latest agent message. The full question may only appear on your phone. Tap its heading for actions or **Open phone** for a linked thread. Tap the [Garmin Connect notification](https://developer.garmin.com/connect-iq/api-docs/Toybox/Communications.html#openWebPage-instance_function) to continue in T3 Code.
+
+### Optional Ski screen
+
+Start a Ski activity with **Cairn Ski** on a data screen. The first number is running and the second is waiting. The full page also shows the followed thread’s status. Tap the field to refresh if touch is enabled for Ski.
 
 Cairn Ski leaves recording to Garmin. It reads no location, sensor or activity data. While visible, it checks about every two minutes. Taps can request a refresh every ten seconds. An amber age warns you after five minutes. At 15 minutes, the numbers disappear.
 
@@ -49,7 +60,7 @@ If Quick chat says the workspace is missing, refresh the project catalog on the 
 
 Each confirmation is single-use and expires after three minutes. If a response goes missing, return home to check the receipt. Cairn checks delivery without resending the message. The bridge blocks repeat text to the same destination for three minutes and can confirm a ticket for 15 minutes, even across a restart. **Check the thread before trying again** if delivery stays uncertain. A restart clears staged drafts, voice context, unused pairing codes and phone sync times. A follow keeps its original expiry.
 
-### Change shortcuts from the lift
+### Change shortcuts from your phone
 
 Open the private HTTPS address printed by the bridge on your iPhone. Save it to the Home Screen as **Cairn**. Tap a shortcut, edit it and choose **Save shortcut**. Tap the peak on the watch, then check sync on the phone. The timestamp records when the bridge served your shortcuts through the phone. The Mac app’s **Shortcuts** tab edits the same three prompts. Private builds still need USB for native updates.
 
