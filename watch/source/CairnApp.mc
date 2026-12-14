@@ -9,7 +9,7 @@ class CairnApp extends Application.AppBase {
     }
 
     // These three callbacks are dispatched only in the matching Garmin execution context.
-    (:typecheck(disableBackgroundCheck))
+    (:appGlance, :typecheck(disableBackgroundCheck))
     function getGlanceView() as [WatchUi.GlanceView] or [WatchUi.GlanceView, WatchUi.GlanceViewDelegate] or Null {
         return [new CairnGlance()];
     }
@@ -51,13 +51,15 @@ class Controls extends WatchUi.InputDelegate {
 
     function onTap(event as ClickEvent) as Boolean {
         var pos = event.getCoordinates();
-        _face.tap(pos[0], pos[1]);
+        var v = _face.bounds;
+        if (v.contains(pos[0],pos[1])) { _face.tap(v.localX(pos[0]),v.localY(pos[1])); }
         return true;
     }
 
     function onHold(event as ClickEvent) as Boolean {
         var pos = event.getCoordinates();
-        return _face.hold(pos[0], pos[1]);
+        var v = _face.bounds;
+        return v.contains(pos[0],pos[1]) && _face.hold(v.localX(pos[0]),v.localY(pos[1]));
     }
 
     function onSwipe(event as SwipeEvent) as Boolean {

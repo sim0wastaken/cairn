@@ -44,6 +44,7 @@ class Face extends WatchUi.View {
     private var _draft as String = "";
     private var _title as String = "";
     private var _text as String = "";
+    private var _rows as Number = 6;
     private var _lines as Array<String> = [];
     private var _checkFailed as Boolean = false;
     private var _ticket as String = "";
@@ -182,7 +183,9 @@ class Face extends WatchUi.View {
 
     private function labels() as Array<String> {
         switch (_screen) {
-            case CENTER: return ["Projects",Inbox.active() ? "Mute alerts" : "Alerts","Watch draft","Quick chat"];
+            case CENTER:
+                if (!(Toybox has :Notifications)) { return ["Projects","Watch draft","Quick chat"]; }
+                return ["Projects",Inbox.active() ? "Mute alerts" : "Alerts","Watch draft","Quick chat"];
             case ALERTS: return ["Cancel","For 2 hours","For 8 hours"];
             case CHAT:
                 if (Storage.getValue("lastChat") instanceof Dictionary) {
@@ -214,7 +217,7 @@ class Face extends WatchUi.View {
             _editor.move(step);
         } else if (_screen == READING || _screen == REVIEW || _screen == MESSAGES || _screen == BRIEF) {
             var next = _index + step;
-            if (next >= 0 && next * ROWS < _lines.size()) { _index = next; }
+            if (next >= 0 && next * _rows < _lines.size()) { _index = next; }
             else if (_screen == MESSAGES && _message + step >= 0 && _message + step < _messages.size()) {
                 message(_message + step);
             }
@@ -369,8 +372,8 @@ class Face extends WatchUi.View {
                     if (_projects.size()>0) { show(FILTER); }
                     else { show(HOME); }
                 }
-                else if (_index == 2) { compose(SAVE); }
-                else if (_index == 3) {
+                else if (_index == count()-2) { compose(SAVE); }
+                else if (_index == count()-1) {
                     if (_chatProject.length()>0) { show(CHAT); }
                     else { read("Quick chat", "No chat workspace. Refresh the project list on your Mac."); }
                 }
@@ -419,7 +422,7 @@ class Face extends WatchUi.View {
             case READING:
             case MESSAGES:
                 if (_lines.size() == 0) { break; }
-                if ((_index + 1) * ROWS < _lines.size()) { move(1); }
+                if ((_index + 1) * _rows < _lines.size()) { move(1); }
                 else if (_screen == BRIEF) {
                     if (handoff()) { openPhone(); }
                     else { show(ACTIONS); }
@@ -486,6 +489,7 @@ class Face extends WatchUi.View {
             addQuick("Draft", "Write a short reply to ");
         }
         if (WatchUi has :TextPicker) { addQuick("Garmin keyboard","Garmin keyboard"); }
+        if (_quick.size()==0) { read("Draft","Send a draft from your phone first."); return; }
         show(QUICK);
     }
 
@@ -659,10 +663,12 @@ class Face extends WatchUi.View {
         }
     }
 
-    function onUpdate(dc as Dc) as Void {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.clear();
-        dc.setAntiAlias(true);
+    public var bounds as Viewport = screenBounds();
+
+    function onUpdate(raw as Dc) as Void {
+        raw.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        raw.clear();
+        var dc = new Canvas(raw,bounds);
         switch (_screen) {
             case SETUP:
                 setupCard(dc,_connection);
@@ -672,9 +678,14 @@ class Face extends WatchUi.View {
                 break;
             case HOME:
                 var top = _items.size()>0 ? _items[priority(_items,_unread,_focus)] : null;
-                _dashboard.draw(dc,_index,_sync,_total,_running,_waiting,
+                _dashboard.sync = _sync;
+                _dashboard.synced = _synced;
+                _dashboard.total = _total;
+                _dashboard.running = _running;
+                _dashboard.waiting = _waiting;
+                _dashboard.draw(dc,_index,
                     _draft.length()>0 || _note.length()>0 || _last.length()>0,Inbox.active(),_scope,top,
-                    top!=null && _focus.equals(top["key"] as String?),top!=null && top.hasKey("key") && _unread.hasKey(top["key"]),_synced);
+                    top!=null && _focus.equals(top["key"] as String?),top!=null && top.hasKey("key") && _unread.hasKey(top["key"]));
                 break;
             case EDIT:
                 _editor.draw(dc, _intent == SAVE ? "Draft" : _intent == CREATE ? "New" : (_intent == REPLY ? "Reply" :
@@ -701,13 +712,16 @@ class Face extends WatchUi.View {
             case MESSAGES:
             case READING:
             case REVIEW:
-                if (_lines.size()==0) { _lines = wrapAt(dc, _text, _bodyFont, 316); }
+                if (_lines.size()==0) {
+                    _rows = readerRows(dc.getFontHeight(_bodyFont));
+                    _lines = wrapAt(dc, _text, _bodyFont, 316);
+                }
                 var last = "Done";
                 if (_screen == BRIEF) {
                     last = handoff() ? "Open phone" : "Actions";
-                    if (handoff() && _lines.size()>ROWS) {
-                        _lines = _lines.slice(0,ROWS) as Array<String>;
-                        _lines[ROWS-1] = fit(dc,_lines[ROWS-1]+"...",_bodyFont,316);
+                    if (handoff() && _lines.size()>_rows) {
+                        _lines = _lines.slice(0,_rows) as Array<String>;
+                        _lines[_rows-1] = fit(dc,_lines[_rows-1]+"...",_bodyFont,316);
                     }
                 }
                 else if (_screen == MESSAGES) { last = _message+1 < _messages.size() ? "Earlier" : "Actions"; }

@@ -30,6 +30,7 @@ class SkiTap extends WatchUi.InputDelegate {
 }
 
 class SkiField extends WatchUi.DataField {
+    private var _screen as Viewport = screenBounds();
     private var _connection as Connection = new Connection("ski");
     private var _running as Number = 0;
     private var _waiting as Number = 0;
@@ -54,7 +55,7 @@ class SkiField extends WatchUi.DataField {
     private function loadFont(faces as Array<String>, size as Number, fallback as FontType) as FontType {
         if (Graphics has :getVectorFont) {
             try {
-                var font = Graphics.getVectorFont({:face => faces, :size => size});
+                var font = Graphics.getVectorFont({:face => faces, :size => _screen.px(size)});
                 if (font != null) { return font; }
             } catch (e) {}
         }
@@ -133,12 +134,12 @@ class SkiField extends WatchUi.DataField {
         return ice;
     }
 
-    private function label(dc as Dc, x as Number, y as Number, font as FontType, text as String, color as Number) as Void {
+    private function label(dc as Canvas, x as Number, y as Number, font as FontType, text as String, color as Number) as Void {
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y, font, text, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
-    private function drawDotText(dc as Dc, cx as Number, y as Number, font as FontType, text as String,
+    private function drawDotText(dc as Canvas, cx as Number, y as Number, font as FontType, text as String,
             dotColor as Number, textColor as Number, dotR as Number) as Void {
         var tw = dc.getTextWidthInPixels(text, font);
         var gap = dotR * 2 + 8;
@@ -149,7 +150,7 @@ class SkiField extends WatchUi.DataField {
         dc.drawText(startX + gap, y, font, text, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
-    private function drawHeader(dc as Dc, cx as Number, y as Number, clockText as String,
+    private function drawHeader(dc as Canvas, cx as Number, y as Number, clockText as String,
             ice as Number, ink as Number) as Void {
         var brand = "Cairn";
         var w1 = dc.getTextWidthInPixels(brand, _fMeta);
@@ -162,7 +163,7 @@ class SkiField extends WatchUi.DataField {
         dc.drawText(startX + w1 + 20, y, _fMeta, clockText, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
-    private function drawPair(dc as Dc, cx as Number, y as Number, font as FontType, runText as String,
+    private function drawPair(dc as Canvas, cx as Number, y as Number, font as FontType, runText as String,
             waitText as String, runColor as Number, waitColor as Number, sepColor as Number, sepH as Number) as Void {
         var rw = dc.getTextWidthInPixels(runText, font);
         var ww = dc.getTextWidthInPixels(waitText, font);
@@ -187,9 +188,9 @@ class SkiField extends WatchUi.DataField {
         return (mins / 60) + (shortForm ? "h" : " h");
     }
 
-    private function fitPairFont(dc as Dc, runText as String, waitText as String, maxW as Number,
+    private function fitPairFont(dc as Canvas, runText as String, waitText as String, maxW as Number,
             preferred as FontDefinition) as FontDefinition {
-        var font = preferred;
+        var font = waitText.equals("?") ? Graphics.FONT_SMALL : preferred;
         if (dc.getTextWidthInPixels(runText, font) + dc.getTextWidthInPixels(waitText, font) + 28 > maxW) {
             if (font == Graphics.FONT_NUMBER_MEDIUM) { font = Graphics.FONT_NUMBER_MILD; }
         }
@@ -202,7 +203,7 @@ class SkiField extends WatchUi.DataField {
         return font;
     }
 
-    private function compact(dc as Dc, w as Number, h as Number, valid as Boolean, stale as Boolean,
+    private function compact(dc as Canvas, w as Number, h as Number, valid as Boolean, stale as Boolean,
             elapsed as Number, ink as Number, muted as Number, ice as Number, lime as Number,
             amber as Number, divider as Number) as Void {
         var obs = getObscurityFlags();
@@ -225,6 +226,14 @@ class SkiField extends WatchUi.DataField {
         var fallbackColor = _failed || _last != 0 ? amber : ice;
         var maxW = w - (w <= 220 ? 34 : 76);
 
+        if (maxW < 154 || (h < 78 && maxW < 230)) {
+            var small = valid ? runText + "/" + waitText : fallbackText;
+            if (dc.getTextWidthInPixels(small, Graphics.FONT_XTINY) > w - 2*dx.abs()) {
+                small = valid ? waitText : "-";
+            }
+            label(dc, cx, cy, Graphics.FONT_XTINY, small, valid ? (stale ? amber : waitColor) : fallbackColor);
+            return;
+        }
         if (h < 78) {
             var font = valid ? fitPairFont(dc, runText, waitText, maxW - 78, Graphics.FONT_SMALL) : Graphics.FONT_SMALL;
             var tagW = dc.getTextWidthInPixels("Cairn", _fMicro);
@@ -297,7 +306,7 @@ class SkiField extends WatchUi.DataField {
         }
     }
 
-    private function ridge(dc as Dc, day as Boolean) as Void {
+    private function ridge(dc as Canvas, day as Boolean) as Void {
         // Minimalist Cervino silhouette from Cervinia with setting sun behind the eastern col.
         dc.setColor(day ? 0xffe9cc : 0x301909, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(278, 108, 25);
@@ -329,11 +338,19 @@ class SkiField extends WatchUi.DataField {
         dc.drawLine(62, 136, 354, 136);
     }
 
-    function onUpdate(dc as Dc) as Void {
+    function onUpdate(raw as Dc) as Void {
         var now = Time.now().value();
         refresh(now, 120);
-        var w = dc.getWidth();
-        var h = dc.getHeight();
+        var w = _screen.units(raw.getWidth());
+        var h = _screen.units(raw.getHeight());
+        var full = w>=408 && h>=408;
+        var frame = new Viewport(_screen.side,_screen.side);
+        if (full) {
+            frame = new Viewport(raw.getWidth(),raw.getHeight());
+            w = 416;
+            h = 416;
+        }
+        var dc = new Canvas(raw,frame);
         var day = getBackgroundColor() == Graphics.COLOR_WHITE;
         var bg = day ? Graphics.COLOR_WHITE : Graphics.COLOR_BLACK;
         var ink = day ? 0x0a131c : 0xf5f9ff;
@@ -346,25 +363,24 @@ class SkiField extends WatchUi.DataField {
         var valid = _last > 0 && elapsed < 900;
         var stale = _partial || _failed || (_last > 0 && elapsed > 300);
 
-        dc.setColor(ink, bg);
-        dc.clear();
-        dc.setAntiAlias(true);
+        raw.setColor(ink, bg);
+        raw.clear();
 
         if (!_connection.ready()) {
             var hint = _connection.pending() ? "Pairing" : _connection.problem;
             if (hint.length()==0) { hint = "Pair in Connect IQ"; }
-            if (w >= 365 && h >= 365) {
+            if (full) {
                 ridge(dc,day);
                 label(dc,w/2,195,Graphics.FONT_SMALL,"Cairn Ski",ink);
                 label(dc,w/2,249,_fMeta,hint,ice);
                 label(dc,w/2,295,_fMicro,"Set up before skiing",ink);
             } else {
-                label(dc,w/2,h/2,_fMicro,w<250 ? "Pair Ski" : hint,ice);
+                label(dc,w/2,h/2,_fMicro,w<130 ? "Pair" : (w<250 ? "Pair Ski" : hint),ice);
             }
             return;
         }
 
-        if (w < 365 || h < 365) {
+        if (!full) {
             compact(dc, w, h, valid, stale, elapsed, ink, muted, ice, lime, amber, divider);
             return;
         }

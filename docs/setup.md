@@ -1,6 +1,6 @@
 # Start with Cairn on your Garmin
 
-**You only need [Cairn](https://apps.garmin.com/apps/3aaab306-6fca-4ed6-86fb-d0936b726ed2) to check your T3 Code threads.** On a fēnix 8 AMOLED 43 mm, open the watch app and tap **Try demo** before pairing. The sample threads run offline. Nothing gets sent. You can skip the separate Ski field.
+**You only need [Cairn](https://apps.garmin.com/apps/3aaab306-6fca-4ed6-86fb-d0936b726ed2) to check your T3 Code threads.** [Find your watch](https://github.com/sim0wastaken/cairn/blob/main/docs/devices.md), then open the app and select **Try demo** before pairing. The sample threads run offline. On button watches, use UP and DOWN to move, START to choose and BACK to return. Nothing gets sent. You can skip the separate Ski field.
 
 Garmin makes each listing visible after approval. If you cannot open the listing yet, the [USB developer install](https://github.com/sim0wastaken/cairn#build-and-install) is a separate option. The steps below are for the Connect IQ Store version.
 

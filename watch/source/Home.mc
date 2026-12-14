@@ -18,7 +18,7 @@ function priority(items as Array<Dictionary>, unread as Dictionary, focus as Str
     return selected;
 }
 
-function homeButton(dc as Dc, x as Number, y as Number, w as Number, text as String,
+function homeButton(dc as Canvas, x as Number, y as Number, w as Number, text as String,
         active as Boolean, marked as Boolean) as Void {
     dc.setColor(active ? LIME : SLATE,Graphics.COLOR_TRANSPARENT);
     dc.fillRoundedRectangle(x-w/2,y-31,w,62,31);
@@ -35,9 +35,14 @@ class Dashboard {
     private var homeMeta as FontType = watchFont(22);
     private var homeTitle as FontType = watchFont(28);
 
-    function draw(dc as Dc, index as Number, sync as String, total as Number,
-            running as Number, waiting as Number, draft as Boolean, active as Boolean,
-            scope as String, item as Dictionary?, followed as Boolean, unread as Boolean, synced as String) as Void {
+    public var total as Number = 0;
+    public var running as Number = 0;
+    public var waiting as Number = 0;
+    public var sync as String = "";
+    public var synced as String = "";
+
+    function draw(dc as Canvas, index as Number, draft as Boolean, active as Boolean,
+            scope as String, item as Dictionary?, followed as Boolean, unread as Boolean) as Void {
         var offline = sync.equals("Retry");
         var live = sync.length() == 0;
         var partial = synced.equals("Partial sync");
@@ -118,7 +123,7 @@ function actionLabels(actions as Array<ThreadAction>, followed as Boolean, runni
     return labels;
 }
 
-function setupCard(dc as Dc, connection as Connection) as Void {
+function setupCard(dc as Canvas, connection as Connection) as Void {
     peak(dc,208,69);
     center(dc,125,Graphics.FONT_SMALL,"Cairn",SNOW);
     if (connection.pending()) {
@@ -132,7 +137,7 @@ function setupCard(dc as Dc, connection as Connection) as Void {
     footerButton(dc,connection.retry() ? "Retry" : "Try demo");
 }
 
-function demoCard(dc as Dc, step as Number) as Void {
+function demoCard(dc as Canvas, step as Number) as Void {
     var waiting = step==1;
     var ready = step==2;
     center(dc,50,Graphics.FONT_XTINY,"DEMO   "+(step+1)+" / 3",SKY);

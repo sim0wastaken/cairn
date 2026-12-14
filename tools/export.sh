@@ -14,17 +14,19 @@ cleanup() {
   rm -r -- "$stage"
 }
 trap cleanup EXIT
-tar -cf - watch/{source,resources,common,store,manifest.xml,store.jungle} watch/field/{source,resources,manifest.xml,store.jungle} | tar -xf - -C "$stage"
+tar -cf - watch/{source,resources,common,store,manifest.xml,store.jungle,targets.jungle} watch/field/{source,resources,manifest.xml,store.jungle} | tar -xf - -C "$stage"
 export_app() {
   local output="$PWD/dist/store/$2.iq"
-  "$sdk/bin/monkeyc" -f "$stage/$1" -y "$key" -w -l 3 -r -e -o "$output"
+  local jungle="$stage/$1"
+  if [[ "$2" = Cairn ]]; then jungle+=";$stage/watch/targets.jungle"; fi
+  "$sdk/bin/monkeyc" -f "$jungle" -y "$key" -w -l 3 -r -e -o "$output"
   tar -xOf "$output" > "$stage/contents"
   if LC_ALL=C grep -aEq '(/Users/|Bearer [0-9a-f]{64}|[a-z0-9-]+\.ts\.net:|/generated/)' "$stage/contents"; then
     unlink "$output"
     echo "Unexpected private build content in $2" >&2
     exit 1
   fi
-  tar -xOf "$output" '*/[0-9]*-settings.json' | grep -q '"pairCode"'
+  tar -xOf "$output" '*/[0-9]*-settings.json' | grep '"pairCode"' >/dev/null
   shasum -a 256 "$output"
 }
 export_app watch/store.jungle Cairn

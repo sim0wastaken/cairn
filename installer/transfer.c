@@ -120,14 +120,14 @@ static void install(uint32_t apps, const Package *pkg) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 3) fail("Cairn and Cairn Ski are both required.");
+    if (argc != 2 + CAIRN_SKI) fail("Unexpected Garmin programs for this build.");
     Package packages[] = {
         { .name = "SIMO.PRG", .uuid = {0x0d,0x4f,0xb9,0x0d,0xe1,0x0c,0x43,0x05,
             0x92,0xe3,0xa8,0x5d,0x40,0x5a,0x36,0xc5}, .path = argv[1] },
         { .name = "SIMOSKI.PRG", .uuid = {0xfb,0xe4,0x71,0xa8,0xd5,0x2c,0x49,0x4d,
             0xa0,0xae,0x97,0x59,0x73,0x03,0xa8,0x6e}, .path = argv[2] }
     };
-    const size_t count_packages = sizeof(packages)/sizeof(packages[0]);
+    const size_t count_packages = 1 + CAIRN_SKI;
     for (size_t i = 0; i < count_packages; ++i) {
         struct stat prg;
         if (stat(packages[i].path, &prg) || !S_ISREG(prg.st_mode) || prg.st_size < 1024)
@@ -166,14 +166,19 @@ int main(int argc, char **argv) {
     char header[8193] = {0};
     size_t size = fread(header, 1, sizeof(header) - 1, xml);
     fclose(xml);
-    char *model = strstr(header, "006-B4534-00");
-    char *end = strstr(header, "</Model>");
-    if (!size || !model || !end || model >= end) fail("This build is for the fēnix 8 AMOLED 43 mm. Nothing was copied.");
+    const char *models[] = { CAIRN_MODELS, NULL };
+    char *model = strstr(header, "<Model>");
+    char *end = model ? strstr(model, "</Model>") : NULL;
+    if (!size || !end) fail("Could not identify your Garmin. Nothing was copied.");
+    *end = 0;
+    size_t index = 0;
+    while (models[index] && !strstr(model, models[index])) ++index;
+    if (!models[index]) fail("This build is for another Garmin model. Nothing was copied.");
 
     uint32_t apps = lookup(folder, "APPS");
     if (!apps) fail("GARMIN/APPS folder missing.");
     Package legacy = packages[1];
-    legacy.existing = lookup(apps, "T3SKI.PRG");
+    legacy.existing = CAIRN_SKI ? lookup(apps, "T3SKI.PRG") : 0;
     if (legacy.existing) preserve_existing(&legacy);
     for (size_t i = 0; i < count_packages; ++i) {
         Package *pkg = &packages[i];
@@ -189,6 +194,7 @@ int main(int argc, char **argv) {
     if (legacy.existing && (lookup(apps, "T3SKI.PRG") != legacy.existing ||
         LIBMTP_Delete_Object(device, legacy.existing) || lookup(apps, "T3SKI.PRG")))
         fail("New files verified. Reconnect your watch and retry to remove the old data field.");
-    puts("Both programs verified. Unplug your watch and check that Cairn Ski is on your Ski data screen.");
+    puts(CAIRN_SKI ? "Both programs verified. Unplug your watch and check that Cairn Ski is on your Ski data screen."
+                   : "Cairn verified. Unplug your watch and open Cairn.");
     return 0;
 }

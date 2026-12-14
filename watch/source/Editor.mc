@@ -1,3 +1,4 @@
+import Toybox.System;
 import Toybox.Lang;
 import Toybox.Graphics;
 import Toybox.WatchUi;
@@ -89,7 +90,7 @@ class Editor {
         WatchUi.requestUpdate();
     }
 
-    private function icon(dc as Dc, key as String, x as Number, y as Number) as Void {
+    private function icon(dc as Canvas, key as String, x as Number, y as Number) as Void {
         dc.setPenWidth(3);
         if (key.equals("^")) {
             dc.drawLine(x - 8, y, x, y - 8);
@@ -103,7 +104,16 @@ class Editor {
         dc.setPenWidth(1);
     }
 
-    function draw(dc as Dc, title as String, draft as Boolean) as Void {
+    function draw(dc as Canvas, title as String, draft as Boolean) as Void {
+        if (!System.getDeviceSettings().isTouchScreen) {
+            var empty = value().length() == 0;
+            center(dc, 94, Graphics.FONT_TINY, title, SKY);
+            center(dc, 177, Graphics.FONT_SMALL, empty ? "Shortcuts" : fit(dc, value(), Graphics.FONT_SMALL, 338), SNOW);
+            center(dc, 254, Graphics.FONT_XTINY, empty ? "START to choose" :
+                (title.equals("Draft") ? "START to save" : "START to review"), LIME);
+            center(dc, 314, Graphics.FONT_XTINY, "BACK to exit", MUTED);
+            return;
+        }
         chevron(dc, 125, 40, -1, SKY);
         center(dc, 34, Graphics.FONT_XTINY, title, SKY);
         if (value().length() > 0) {
