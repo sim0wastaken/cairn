@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+case "${1:-}" in
+  setup) shift; exec bash tools/setup.sh "$@" ;;
+  start|stop) exec bash tools/service.sh "$1" ;;
+  catalog) exec node tools/configure.mjs --discover ;;
+  machines) shift; exec node tools/configure.mjs --machines "$@" ;;
+  check) exec node tools/status.mjs ;;
+  pair) shift; exec node tools/pair.mjs "$@" ;;
+  ski) exec caffeinate -i -t 28800 ;;
+  *) echo 'Usage: ./cairn setup /absolute/project/path | start | stop | catalog | machines [all|off|names...] | check | pair watch|ski [--revoke] | ski' >&2; exit 1 ;;
+esac

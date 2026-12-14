@@ -1,0 +1,14 @@
+[
+  {
+    "title": "Keep going",
+    "text": "Continue the agreed work. Verify it and send a two-line update. Stop if you need my input."
+  },
+  {
+    "title": "Check the diff",
+    "text": "Check the diff for regressions. Run focused tests. Cite file and line. Leave the code unchanged."
+  },
+  {
+    "title": "What needs me?",
+    "text": "What decision do you need from me? Give me your pick and the tradeoff in three short lines."
+  }
+]

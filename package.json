@@ -1,0 +1,35 @@
+{
+  "name": "cairn-garmin",
+  "version": "0.8.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.18.0",
+  "scripts": {
+    "check": "tsc --noEmit && node --test bridge/*.test.ts",
+    "start": "node bridge/start.ts",
+    "bridge:pack": "bash tools/pack.sh",
+    "bridge:status": "node tools/status.mjs",
+    "bridge:setup": "bash tools/setup.sh",
+    "machines": "node tools/configure.mjs --machines",
+    "test:live": "node tools/live.mjs",
+    "watch:live": "bash tools/simulator.sh",
+    "catalog": "node tools/configure.mjs --discover",
+    "ski": "caffeinate -i -t 28800",
+    "pair": "node tools/pair.mjs",
+    "watch:export": "bash tools/export.sh",
+    "watch:build": "bash tools/build.sh",
+    "voice": "python3 tools/voice.py"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}

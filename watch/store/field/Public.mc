@@ -1,0 +1,2 @@
+const ENDPOINT = "";
+const AUTH = "";

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.prg
+*.debug.xml
+*.der
+*.pem
+*.shortcut
+.DS_Store
+.env*
+watch/generated/
+*.iq
+*.PRG

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a0d8f6">
+<meta name="apple-mobile-web-app-title" content="Cairn">
+<title>Cairn</title>
+<style nonce="__NONCE__">
+:root{color-scheme:dark;--ink:#071e2e;--ice:#a0d8f6;--lime:#c4fc62;--text:#f2f8fc;--soft:#a9c1d0;--stroke:#264354}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--text);font:17px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+button,a,input,textarea{font:inherit;color:inherit;touch-action:manipulation}
+button,a{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{border:none;background:none;padding:0;text-align:left}
+button:active,a:active{opacity:.7}
+:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+button:disabled{opacity:.55;cursor:wait}
+header{background:var(--ice);color:var(--ink);overflow:hidden}
+nav,main{max-width:640px;margin:auto;padding:0 24px}
+nav,.line,.row,.buttons,.status{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{padding-top:calc(10px + env(safe-area-inset-top));position:relative;z-index:1}
+nav strong{font-size:30px;font-weight:800;letter-spacing:-1.6px}
+nav a{font-size:16px;display:flex;align-items:center;gap:6px;min-height:44px;font-weight:600;text-decoration:none}
+#alpi{display:block;width:100%;height:clamp(135px,35vw,230px);margin-top:-6px}
+main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+h1,h2{font-size:clamp(29px,7vw,35px);line-height:1.13;letter-spacing:-1px;margin:0;font-weight:680}
+p{margin:0;color:var(--soft)}
+.status{font-size:14px;min-height:48px;color:var(--ice)}
+#sync{display:flex;align-items:center;gap:8px;min-height:48px;font-weight:550}
+#sync svg{width:18px}
+#ski{color:var(--soft)}
+.row{width:100%;padding:17px 0;border-top:1px solid var(--stroke);gap:15px}
+.row:last-child{border-bottom:1px solid var(--stroke)}
+.row span{flex:1;min-width:0}
+.row b{font-size:20px;letter-spacing:-.4px;display:block;overflow-wrap:anywhere}
+.row small{font-size:16px;margin-top:3px;color:var(--soft);display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.row svg{flex:none;color:var(--ice)}
+.primary,.secondary{padding:15px 20px;font-weight:650;min-height:54px;border-radius:20px;text-align:center}
+.primary{display:flex;justify-content:center;align-items:center;gap:9px;background:var(--lime);color:var(--ink);flex:1}
+.secondary{color:var(--text);background:var(--stroke)}
+#draft{width:100%;margin:22px 0 16px}
+#hint{font-size:15px;line-height:1.5}
+#hint strong{color:var(--text);font-weight:550}
+dialog{background:var(--ink);color:var(--text);border:1px solid var(--stroke);border-radius:26px;padding:24px;width:min(94vw,540px);max-height:92dvh}
+dialog::backdrop{background:rgba(0,10,19,.78)}
+label,.line{display:block;margin:20px 0 7px;font-size:16px;color:var(--ice)}
+.line{display:flex}
+.line label{margin:0}
+output{color:var(--soft);font-variant-numeric:tabular-nums;font-size:14px}
+input,textarea{background:#102e41;border:1px solid #335064;border-radius:14px;padding:12px;width:100%;line-height:1.45}
+textarea{resize:vertical;min-height:120px}
+.buttons{margin-top:22px}
+#guide,#error{font-size:15px;margin-top:12px}
+#error{color:#ffbf78}
+#hint[role=alert]{color:#ffce91}
+[hidden]{display:none!important}
+@media(min-width:740px){#sun{transform-origin:544px 83px;transform:scaleX(.72)}#alpi{height:23vw;max-height:430px}nav{padding-top:19px}main{padding-top:6px}.row{padding:20px 0}}
+@media(max-width:355px){nav,main{padding-inline:16px}dialog{padding:16px}.buttons button{padding-inline:15px}}
+</style>
+</head>
+<body>
+<header>
+<nav><strong>Cairn</strong><a id="open" href="/">Open threads <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 16 16 4M4 4h12v12"/></svg></a></nav>
+<svg id="alpi" aria-hidden="true" viewBox="0 0 780 250" preserveAspectRatio="none">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a0d8f6"/><stop offset="1" stop-color="#fff5d8"/></linearGradient>
+<linearGradient id="shade" x2=".18" y2="1"><stop stop-color="#326795"/><stop offset="1" stop-color="#0b3149"/></linearGradient>
+</defs>
+<path fill="url(#sky)" d="M0 0h780v250H0z"/>
+<circle id="sun" cx="544" cy="83" r="46" fill="#ffb356"/>
+<path fill="#f3fbff" d="M29 70h113l29 4H62zm33-8h50l19 2H68zm478 53 24-5h140l-25 5z"/>
+<path fill="#82b8d7" d="M0 117 57 87 113 128 166 115 189 122 236 84 310 136 579 137 645 87 662 96 698 79 780 112V250H0Z"/>
+<path fill="#d9f3ff" d="m0 117 57-30-13 22-12-4-17 14zm117 11 49-13 23 7 47-38 28 20-29-8-30 30-12 8-24-9zm482-6 46-35 17 9 36-17 45 18-51-7-28 26-21-19z"/>
+<path fill="url(#shade)" d="m0 151 64-29 63 21 51-6 58 22 74-56 17-6 46-56 14-7 32-32 19 14 29 45 13 40 27 16 17 24 48 10 54-28 28 7 48-20 78 24v116H0Z"/>
+<path fill="#f5fdff" d="m148 191 91-50 37-3 34-35 17-6 46-56 14-7 32-32-12 29-20 27-9 30-44 35-27 4-36 33-27 4-24 19z"/>
+<path fill="#8bc7ec" d="m419 2 19 14 28 45 14 40 26 16-22-9-21-32-1-12-22-26-8-18zm-12 29-11 38-17 21-7 27-40 24-16 20-98 38 48-30 41-42 27-4 44-35 9-30z"/>
+<path fill="#3c7fac" d="m412 33 8 26-20 39-2 24-45 24-36 41-73 16 60-27 48-47 20-12 7-27 17-21zm12 27 9 38 38 53-25-11-25-46z"/>
+<path fill="#143d59" d="m419 2 8 31 16 17 27 71 24 21 9 28-42-43-13-4-19-40-7-38-10-12zm-47 137 15-8 12-17-1 35-37 53-71 10zm184 33 70-49 28 7 48-20-62 56-23-8z"/>
+<path fill="#15506d" d="m0 132 66 8 50 21 73-3 63 26 103 29 106-19 73-22 48-11 38 1 98-30 62-2v120H0Z"/>
+<path fill="#80c7e4" d="m410 220 50-26 72-21 50-12 38 1 99-30 61-2-75 13-38 21-75 12-38 19-93 28z"/>
+<path fill="#d4f1ff" d="m500 201 78-31 31-4 13 1 65-19-50 20-44 5-24 12z"/>
+<path fill="#0c324a" d="M0 158q108 30 205 26l122 24 91 19 126-16 134-35 102 2v72H0Z"/>
+<path fill="#071e2e" d="m0 172 90 14 25 12 70-1 85 11 66 16 69-3 153-11 84-17 64-3 74-28v88H0Z"/>
+</svg>
+</header>
+<main>
+<h1>Wrist shortcuts</h1>
+<div class="status">
+<button id="sync"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2"><path d="M20 3v6h-6M4 21v-6h6M4 11a8 8 0 0 1 15-3M20 13a8 8 0 0 1-15 3"/></svg><span id="age">Checking…</span></button>
+<span id="ski"></span>
+</div>
+<div id="items"></div>
+<button id="draft" class="primary" disabled><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M18 3l3 3-10 10-4 1 1-4z"/></svg>Draft for your watch</button>
+<p id="hint" aria-live="polite"></p>
+</main>
+<template id="row"><button class="row"><span><b></b><small></small></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8"><path d="m16 4 4 4m-1-7 4 4L9 19l-6 2 2-6z"/></svg></button></template>
+<dialog id="sheet" aria-labelledby="heading">
+<h2 id="heading"></h2>
+<div id="titleBox"><label for="title">Watch label</label><input id="title" maxlength="18" autocomplete="off" placeholder="Up to 18 characters"></div>
+<div class="line"><label for="text">Prompt</label><output id="count" for="text"></output></div>
+<textarea id="text" rows="5" maxlength="500" placeholder="Type or dictate your prompt"></textarea>
+<p id="guide"></p><p id="error" role="alert"></p>
+<div class="buttons"><button id="cancel" class="secondary">Cancel</button><button id="save" class="primary">Save</button></div>
+</dialog>
+<script nonce="__NONCE__">
+const $ = id => document.getElementById(id);
+$("open").href = "https://" + location.hostname + "/";
+let state, slot;
+const age = n => n === null ? "never" : n < 60 ? "now" : n < 3600 ? Math.floor(n/60)+" min ago" : Math.floor(n/3600)+" h ago";
+function message(text, failed=false) {
+  $("hint").textContent=text;
+  $("hint").setAttribute("role",failed?"alert":"status");
+}
+async function request(data) {
+  const res = await fetch("/phone",{method:"POST", headers:{"Content-Type":"application/json","X-Cairn":"phone"},
+    body:JSON.stringify(data), signal:AbortSignal.timeout(10000)});
+  const result = await res.json();
+  if (!res.ok) throw new Error(result.text);
+  return result;
+}
+function render(data) {
+  state=data;
+  $("age").textContent=data.current ? "Garmin · "+age(data.boardAge) : "Check watch sync";
+  $("ski").textContent=data.skiAge===null ? "" : "Ski · "+age(data.skiAge);
+  $("items").replaceChildren(...data.quick.map(({title,text},i)=>{
+    const row=$("row").content.firstElementChild.cloneNode(true);
+    row.querySelector("b").textContent=title;
+    row.querySelector("small").textContent=text;
+    row.onclick=()=>edit(i);
+    return row;
+  }));
+  message(data.current ? "Your watch fetched these shortcuts. Press START on an empty keyboard to pick one." :
+    "Tap the peak on your watch to sync. Press START on an empty keyboard to see your shortcuts.");
+  $("draft").disabled=false;
+}
+const unavailable = "Check your connection and Tailscale, then try again.";
+async function sync() {
+  if ($("sync").disabled || $("sheet").open) return;
+  $("sync").disabled=true;
+  $("age").textContent="Checking…";
+  try { render(await request({op:"load"})); }
+  catch(e) { $("age").textContent="Retry"; message(e.name==="Error"?e.message:unavailable,true); }
+  finally { $("sync").disabled=false; }
+}
+function edit(i) {
+  if ($("sync").disabled) return;
+  slot=i;
+  const item=state.quick[slot];
+  $("heading").textContent=item?"Edit shortcut":"Watch draft";
+  $("titleBox").hidden=!item;
+  $("title").value=item?.title||"";
+  $("text").value=item?.text||"";
+  $("save").textContent=item?"Save shortcut":"Stage draft";
+  $("error").textContent="";
+  $("guide").textContent=item?"After saving, tap the peak on your watch to sync.":
+    "Replaces your current phone draft for 15 minutes. You choose the thread and confirm on your watch.";
+  count();
+  $("sheet").showModal();
+}
+function count() { $("count").textContent=$("text").value.length+" / 500"; }
+$("text").oninput=count;
+$("draft").onclick=()=>edit(-1);
+$("sync").onclick=sync;
+$("cancel").onclick=()=>$("sheet").close();
+$("sheet").oncancel=e=>{if ($("save").disabled) e.preventDefault()};
+$("save").onclick=async()=>{
+  const text=$("text").value.trim().replace(/[\r\n]+/g," "), title=$("title").value.trim();
+  if (!text || (slot>=0 && !title) || /[\p{Cc}\p{Cf}]/u.test(title+text)) {
+    $("error").textContent="Fill in the fields using plain text.";
+    return;
+  }
+  $("error").textContent="";
+  for(const id of ["title","text","save","cancel"]) $(id).disabled=true;
+  try {
+    if(slot<0) {
+      await request({op:"draft",text});
+      message("Ready for 15 minutes. Tap the peak on your watch, then choose Shortcuts → Phone draft.");
+    } else {
+      const quick=state.quick.slice();
+      quick[slot]={title,text};
+      render(await request({op:"save",revision:state.revision,quick}));
+      message("Saved on your Mac. Tap the peak on your watch, then check sync here.");
+    }
+    $("sheet").close();
+  } catch(e) { $("error").textContent=e.name==="Error"?e.message:unavailable; }
+  finally { for(const id of ["title","text","save","cancel"]) $(id).disabled=false; }
+};
+sync();
+</script>
+</body>
+</html>

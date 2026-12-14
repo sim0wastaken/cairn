@@ -1,0 +1,14 @@
+<resources>
+    <properties>
+        <property id="pairCode" type="string"></property>
+    </properties>
+    <strings>
+        <string id="pairLabel">Pairing code</string>
+        <string id="pairHelp">Paste the code from your Mac, save and reopen the app within 10 minutes.</string>
+    </strings>
+    <settings>
+        <setting propertyKey="@Properties.pairCode" title="@Strings.pairLabel" prompt="@Strings.pairHelp">
+            <settingConfig type="password" maxLength="192"/>
+        </setting>
+    </settings>
+</resources>

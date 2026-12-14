@@ -1,0 +1,4 @@
+<resources>
+    <string id="AppName">Cairn Ski</string>
+    <bitmap id="Icon" filename="../../resources/summit.svg"/>
+</resources>
